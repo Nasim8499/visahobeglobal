@@ -255,3 +255,48 @@ export const REVIEWS = [
   { id: 5, name: "Imran Hossain", place: "Rajshahi, BD", rating: 5, date: "1 month ago", title: "Peace of mind", short: "First time applying online and I was nervous. The step-by-step flow made it simple and safe.", full: "First time applying online and I was nervous. The step-by-step flow made it simple and safe. The AI assistant answered my questions on documents instantly, and the confirmation came with a tracking ID I could follow in the app." },
   { id: 6, name: "Farhana Akter", place: "Dhaka, BD", rating: 5, date: "1 month ago", title: "Fast ETA for Qatar", short: "ETA came through the same day. Interface is beautiful and so easy to use on my phone.", full: "ETA came through the same day. The interface is beautiful and so easy to use on my phone. I especially liked being able to save countries and come back to them later." },
 ];
+
+export const PURPOSES = ["Tourism", "Business", "Work permit", "Study", "Visiting family or friends", "Medical", "Transit"] as const;
+
+export const PURPOSE_INFO: Record<string, { note: string; docs: DocItem[] }> = {
+  Tourism: { note: "Leisure travel, sightseeing and family holidays.", docs: [
+    { id: "p-hotel", label: "Hotel booking / host address", hint: "First nights of accommodation", required: false },
+  ] },
+  Business: { note: "Meetings, conferences and short-term business visits.", docs: [
+    { id: "p-invite-biz", label: "Company invitation letter", hint: "From the host company, with dates and purpose", required: true },
+    { id: "p-employer", label: "Your employer letter", hint: "Confirms your role and approved leave", required: false },
+  ] },
+  "Work permit": { note: "Employer-sponsored employment in the destination country.", docs: [
+    { id: "p-offer", label: "Job offer / employment contract", hint: "Role, salary and contract length", required: true },
+    { id: "p-sponsor", label: "Employer sponsorship letter", hint: "On company letterhead with licence number", required: true },
+    { id: "p-police", label: "Police clearance certificate", hint: "Issued in the last 6 months", required: true },
+    { id: "p-medical", label: "Medical fitness certificate", hint: "From an approved clinic", required: false },
+    { id: "p-qual", label: "Degree / trade certificate", hint: "Proof of the qualifications the job needs", required: false },
+  ] },
+  Study: { note: "Short courses, language schools and full degree programmes.", docs: [
+    { id: "p-admission", label: "Admission / enrolment letter", hint: "From the institution, with course dates", required: true },
+    { id: "p-funds", label: "Proof of funds", hint: "Bank statement or sponsor letter covering tuition and living costs", required: true },
+    { id: "p-transcripts", label: "Academic transcripts", hint: "Most recent qualification", required: false },
+  ] },
+  "Visiting family or friends": { note: "Staying with relatives or friends who host you.", docs: [
+    { id: "p-invite-host", label: "Invitation letter from host", hint: "With relationship and stay dates", required: true },
+    { id: "p-host-id", label: "Host residence proof", hint: "Utility bill or tenancy agreement", required: false },
+  ] },
+  Medical: { note: "Treatment, consultation or medical tourism.", docs: [
+    { id: "p-referral", label: "Hospital appointment / referral", hint: "From the treating hospital", required: true },
+    { id: "p-funds-med", label: "Proof of funds for treatment", hint: "Estimate plus bank statement", required: false },
+  ] },
+  Transit: { note: "Passing through the country to a third destination.", docs: [
+    { id: "p-onward", label: "Onward ticket", hint: "Confirmed travel out of the country", required: true },
+    { id: "p-destvisa", label: "Destination country visa", hint: "If the final destination requires one", required: true },
+  ] },
+};
+
+export function purposeDocs(p: string): DocItem[] {
+  return PURPOSE_INFO[p]?.docs ?? [];
+}
+
+export function docsForAll(c: Country, purpose: string): DocItem[] {
+  const seen = new Set<string>();
+  return [...docsFor(c), ...purposeDocs(purpose)].filter((d) => (seen.has(d.id) ? false : seen.add(d.id)));
+}

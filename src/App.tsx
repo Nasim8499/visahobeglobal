@@ -281,7 +281,7 @@ function Shell() {
 export default function App() {
   return (
     <AppProvider>
-      <div className="flex h-dvh w-full items-center justify-center overflow-hidden bg-[radial-gradient(120%_90%_at_20%_10%,#5b7cff_0%,#2a2f6b_40%,#0b1030_100%)] sm:p-3">
+      <div className="app-frame flex h-dvh w-full items-center justify-center overflow-hidden bg-[radial-gradient(120%_90%_at_20%_10%,#5b7cff_0%,#2a2f6b_40%,#0b1030_100%)] sm:p-3">
         <Shell />
       </div>
     </AppProvider>

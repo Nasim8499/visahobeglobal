@@ -101,6 +101,7 @@ interface Store {
   filters: Filters; setFilters: (f: Filters) => void;
   tab: Tab; setTab: (t: Tab) => void;
   layers: Layer[]; push: (l: NewLayer) => void; pop: () => void; replace: (l: NewLayer) => void; resetNav: () => void;
+  theme: "light" | "dark"; setTheme: (t: "light" | "dark") => void; toggleTheme: () => void;
   toast: string | null; showToast: (m: string) => void;
   now: number;
 }
@@ -117,6 +118,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [apps, setApps] = usePersisted<Application[]>("apps", []);
   const [cookies, setCookies] = usePersisted<Cookies>("cookies", { necessary: true, analytics: true, marketing: false, personalization: true });
   const [user, setUser] = usePersisted<User | null>("user", null);
+  const [theme, setThemeState] = usePersisted<"light" | "dark">("theme", "light");
+  const setTheme = useCallback((t: "light" | "dark") => setThemeState(t), [setThemeState]);
+  const toggleTheme = useCallback(() => setThemeState((t) => (t === "dark" ? "light" : "dark")), [setThemeState]);
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    document.documentElement.style.colorScheme = theme;
+  }, [theme]);
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [tab, setTab] = useState<Tab>("explore");
@@ -203,7 +211,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     apps, addApp: (a) => setApps((s) => [a, ...s]),
     cookies, setCookies, user, setUser,
     query, setQuery, filters, setFilters, tab, setTab,
-    layers, push, pop, replace, resetNav,
+    layers, push, pop, replace, resetNav, theme, setTheme, toggleTheme,
     toast, showToast, now,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

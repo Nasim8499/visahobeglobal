@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, Check, ChevronLeft, ChevronRight, CreditCard, FileUp, Loader2, Lock, Minus, Plus, Save, ShieldCheck, Zap, Fingerprint, Plane, PartyPopper, Copy } from "lucide-react";
-import { byId, docsFor, EXPRESS_FEE, feeBreakdown, MULTI_FACTOR, photo, processingNote, type Country } from "../data";
+import { byId, docsForAll, EXPRESS_FEE, feeBreakdown, MULTI_FACTOR, photo, processingNote, PURPOSE_INFO, PURPOSES, type Country } from "../data";
+import { api } from "../api";
 import { useApp, type Draft } from "../store";
 import { Btn, Field, Flag, IconBtn, Sheet, spring, springBounce, springPage, springSoft, Wallpaper } from "../ui";
 import { cn } from "../utils/cn";
@@ -55,7 +56,7 @@ function validate(step: number, d: Draft, c: Country): Record<string, string> {
     if (!d.arrival) e.arrival = "Select arrival date"; else if (d.arrival < today()) e.arrival = "Arrival can't be in the past";
     if (!d.departure) e.departure = "Select departure date"; else if (d.arrival && d.departure < d.arrival) e.departure = "Departure must be after arrival";
     else if (d.arrival && daysBetween(d.arrival, d.departure) > c.validityDays) e.departure = `Stay can't exceed ${c.validity}`;
-    docsFor(c).filter((x) => x.required && !d.docs[x.id]?.ready).forEach((x) => { e["doc-" + x.id] = "Required"; });
+    docsForAll(c, d.purpose).filter((x) => x.required && !d.docs[x.id]?.ready).forEach((x) => { e["doc-" + x.id] = "Required"; });
     if (Object.keys(e).some((k) => k.startsWith("doc-"))) e.docs = "Please provide all required documents";
   }
   if (step === 4) {
@@ -98,15 +99,33 @@ export function ApplyFlow({ countryId, purpose, z }: { countryId: string; purpos
   const back = () => { if (d.step === 1 || d.step === 6) pop(); else go(d.step - 1); };
   const saveExit = () => { saveDraft(countryId, { ...d, updatedAt: Date.now() }); showToast("Draft saved — resume anytime"); pop(); };
 
-  const complete = (m: string) => {
-    const id = `VH-${String(new Date().getFullYear()).slice(2)}-${Math.floor(100000 + Math.random() * 900000)}`;
+  const complete = async (m: string) => {
+    const local = `VH-${String(new Date().getFullYear()).slice(2)}-${Math.floor(100000 + Math.random() * 900000)}`;
+    setPayOpen(false);
+    const srv = await api.createApplication({
+      countryId,
+      countryName: c.name,
+      fullName: `${d.firstName} ${d.lastName}`.trim(),
+      email: d.email,
+      phone: d.phone,
+      passportNo: d.passportNo.toUpperCase(),
+      nationality: d.nationality || passport.name,
+      purpose: d.purpose,
+      arrival: d.arrival || undefined,
+      departure: d.departure || undefined,
+      travellers: d.travelers,
+      option: d.option,
+      speed: d.speed,
+      total: fee.total,
+    });
+    const id = srv?.tracking_id ?? local;
     addApp({ id, countryId, createdAt: Date.now(), total: fee.total, travelers: d.travelers, name: `${d.firstName} ${d.lastName}`.trim(), email: d.email, method: m, speed: d.speed, arrival: d.arrival, departure: d.departure, option: d.option });
     clearDraft(countryId);
     setAppId(id);
-    setPayOpen(false);
     setDir(1);
     setD((s) => ({ ...s, step: 6 }));
     scroller.current?.scrollTo({ top: 0 });
+    showToast(srv ? "Saved to secure database" : "Saved on this device");
   };
 
   const err = Object.keys(errors).length;
@@ -303,7 +322,7 @@ function Step2({ d, set, errors }: { d: Draft; set: (p: Partial<Draft>) => void;
 }
 
 function Step3({ c, d, set, errors }: { c: Country; d: Draft; set: (p: Partial<Draft>) => void; errors: Record<string, string> }) {
-  const docs = docsFor(c);
+  const docs = docsForAll(c, d.purpose);
   const setDoc = (id: string, v: Partial<Draft["docs"][string]>) => set({ docs: { ...d.docs, [id]: { ...(d.docs[id] ?? { ready: false }), ...v } } });
   const done = docs.filter((x) => d.docs[x.id]?.ready).length;
   return (
@@ -316,9 +335,10 @@ function Step3({ c, d, set, errors }: { c: Country; d: Draft; set: (p: Partial<D
       <div className="mt-3.5">
         <Field label="Purpose of travel">
           <select className="field" value={d.purpose} onChange={(e) => set({ purpose: e.target.value })}>
-            {["Tourism", "Business", "Work permit", "Study", "Visiting family or friends", "Medical", "Transit"].map((p) => <option key={p}>{p}</option>)}
+            {PURPOSES.map((p) => <option key={p}>{p}</option>)}
           </select>
         </Field>
+        <p className="mt-1.5 text-[12px] leading-snug text-slate-500">{PURPOSE_INFO[d.purpose]?.note ?? "Select why you are travelling."}</p>
       </div>
 
       <div className="mb-3 mt-7 flex items-end justify-between">
@@ -355,7 +375,7 @@ function Step3({ c, d, set, errors }: { c: Country; d: Draft; set: (p: Partial<D
 
 function Step4({ c, d, set, errors, fee, fmt, onTerms, goStep }: { c: Country; d: Draft; set: (p: Partial<Draft>) => void; errors: Record<string, string>; fee: FeeCalc; fmt: (n: number) => string; onTerms: () => void; goStep: (n: number) => void }) {
   const checks = useMemo(() => {
-    const need = docsFor(c).filter((x) => x.required);
+    const need = docsForAll(c, d.purpose).filter((x) => x.required);
     const stay = d.arrival && d.departure ? daysBetween(d.arrival, d.departure) : 0;
     const validTo = d.arrival ? addMonths(d.arrival, 6).toISOString().slice(0, 10) : today();
     return [

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bookmark, CheckCircle2, ChevronRight, ClipboardList, Circle, Loader2, Plane, Search, FilePenLine } from "lucide-react";
 import { byId, photo, COUNTRIES } from "../data";
@@ -6,6 +6,7 @@ import { useApp, type Application } from "../store";
 import { Btn, Page, spring, springBounce } from "../ui";
 import { cn } from "../utils/cn";
 import { CountryCard } from "./CountryCard";
+import { api, type ServerApplication, type ServerEvent } from "../api";
 
 const STAGES = [
   { t: "Application received", d: "We've got your details and payment." },
@@ -47,11 +48,15 @@ export function AppsTab() {
   const [id, setId] = useState("");
   const [msg, setMsg] = useState("");
   const draftList = Object.entries(drafts).filter(([, d]) => d.step < 6);
-  const lookup = () => {
+  const lookup = async () => {
     const q = id.trim().toUpperCase();
+    if (!q) return;
+    setMsg("");
+    const res = await api.track(q);
+    if (res?.application) return push({ kind: "page", page: "track", appId: q });
     const a = apps.find((x) => x.id === q);
-    if (!a) return setMsg("No application found with that ID on this device.");
-    setMsg(""); push({ kind: "page", page: "track", appId: a.id });
+    if (a) return push({ kind: "page", page: "track", appId: a.id });
+    setMsg("No application found with that ID. Check the ID and try again.");
   };
   return (
     <div className="px-4 pb-32 pt-[max(16px,env(safe-area-inset-top))]">
@@ -125,21 +130,46 @@ export function SavedTab() {
 }
 
 export function TrackPage({ appId, z }: { appId?: string; z: number }) {
-  const { apps, now, pop, push, fmt } = useApp();
+  const { apps, now, pop, push, fmt, showToast } = useApp();
   const [q, setQ] = useState(appId || "");
   const [active, setActive] = useState(appId);
   const [searching, setSearching] = useState(false);
   const [msg, setMsg] = useState("");
-  const a = apps.find((x) => x.id === active);
+  const [srv, setSrv] = useState<{ application: ServerApplication; events: ServerEvent[] } | null>(null);
+  const [live, setLive] = useState(false);
 
-  const find = () => {
+  const localA = apps.find((x) => x.id === active);
+  const serverA: Application | undefined = srv && srv.application.tracking_id === active ? {
+    id: srv.application.tracking_id,
+    countryId: srv.application.country_id,
+    createdAt: Date.parse(srv.application.created_at),
+    total: Number(srv.application.total),
+    travelers: srv.application.travellers ?? 1,
+    name: srv.application.full_name,
+    email: srv.application.email,
+    method: "card",
+    speed: srv.application.speed ?? "standard",
+    arrival: srv.application.arrival ?? "",
+    departure: srv.application.departure ?? "",
+    option: srv.application.option ?? "single",
+  } : undefined;
+  const a = serverA ?? localA;
+
+  const find = async () => {
+    const key = q.trim().toUpperCase();
+    if (!key) return;
     setSearching(true); setMsg("");
-    setTimeout(() => {
-      setSearching(false);
-      const f = apps.find((x) => x.id === q.trim().toUpperCase());
-      if (f) setActive(f.id); else { setActive(undefined); setMsg("We couldn't find that ID on this device."); }
-    }, 600);
+    const res = await api.track(key);
+    if (res?.application) { setSrv(res); setActive(key); setLive(true); }
+    else {
+      const f = apps.find((x) => x.id === key);
+      if (f) { setActive(f.id); setLive(false); }
+      else { setActive(undefined); setMsg("No application found with that ID."); }
+    }
+    setSearching(false);
   };
+
+  useEffect(() => { if (appId) void find(); /* eslint-disable-next-line */ }, []);
   const c = a ? byId(a.countryId) : null;
   const st = a ? stageOf(a, now) : 0;
 
@@ -190,7 +220,29 @@ export function TrackPage({ appId, z }: { appId?: string; z: number }) {
                 <div key={k} className="flex justify-between gap-4"><span className="text-slate-500">{k}</span><b className="tnum text-right">{v}</b></div>
               ))}
             </div>
-            <Btn onClick={() => push({ kind: "sheet", sheet: "ai" })} variant="ink" className="h-12 w-full rounded-[18px] text-[14.5px]"><Plane size={16} className="-rotate-45" /> Questions? Ask our assistant</Btn>
+            {live && srv && srv.events.length > 0 && (
+              <div className="glass rounded-[26px] p-5">
+                <div className="mb-3 flex items-center justify-between">
+                  <h3 className="text-[16px]">Live history</h3>
+                  <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-600">Database</span>
+                </div>
+                <div className="space-y-2.5">
+                  {srv.events.map((e, i) => (
+                    <div key={i} className="flex items-start gap-2.5">
+                      <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#1f6bff]" />
+                      <div>
+                        <p className="text-[13px] font-semibold capitalize">{e.stage.replace(/_/g, " ")}</p>
+                        <p className="text-[11.5px] leading-snug text-slate-500">{e.note} · {new Date(e.created_at).toLocaleString()}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-2">
+              <Btn onClick={() => { navigator.clipboard?.writeText(a.id); showToast("Tracking ID copied"); }} variant="glass" className="h-12 rounded-[18px] text-[14px]">Copy ID</Btn>
+              <Btn onClick={() => push({ kind: "page", page: "chat" })} variant="tint" className="h-12 rounded-[18px] text-[14px]"><Plane size={15} className="-rotate-45" /> Ask about it</Btn>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

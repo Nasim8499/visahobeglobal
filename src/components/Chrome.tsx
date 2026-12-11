@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bookmark, Building2, Check, ChevronDown, ChevronRight, FileText, HelpCircle, LifeBuoy, LogOut, Menu, MessageCircle, Plane, Search, ShieldCheck, Cookie, Landmark, Wrench, User as UserIcon, X, Globe2, ClipboardList } from "lucide-react";
+import { Bookmark, Building2, Check, ChevronDown, ChevronRight, FileText, HelpCircle, LifeBuoy, LogOut, Menu, MessageCircle, Plane, Search, ShieldCheck, Cookie, Landmark, Wrench, User as UserIcon, X, Globe2, ClipboardList, Moon, Sun } from "lucide-react";
 import { CURRENCIES, PASSPORTS } from "../data";
 import { useApp, type InfoKey } from "../store";
 import { Btn, Flag, IconBtn, Sheet, spring, springBounce, springSheet } from "../ui";
@@ -19,7 +19,7 @@ export function Logo({ size = 34 }: { size?: number }) {
 }
 
 export function Header({ scrolled }: { scrolled: boolean }) {
-  const { currency, passport, user, push, setCurrency, ratesLive, showToast } = useApp();
+  const { currency, passport, user, push, setCurrency, ratesLive, showToast, theme, toggleTheme } = useApp();
   const [open, setOpen] = useState(false);
   const initials = user ? user.name.split(" ").map((x) => x[0]).slice(0, 2).join("").toUpperCase() : "";
   return (
@@ -40,6 +40,20 @@ export function Header({ scrolled }: { scrolled: boolean }) {
           <Btn onClick={() => push({ kind: "sheet", sheet: "passport" })} aria-label={`Passport: ${passport.name}`} className="h-9 w-9 rounded-full p-[3px]">
             <Flag iso={passport.iso} size={28} />
           </Btn>
+          <button
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            aria-pressed={theme === "dark"}
+            className="glass glass-press relative h-9 w-[54px] shrink-0 rounded-full p-[3px]"
+          >
+            <motion.span
+              animate={{ x: theme === "dark" ? 18 : 0 }}
+              transition={springBounce}
+              className="grid h-[30px] w-[30px] place-items-center rounded-full bg-white shadow-[0_2px_6px_rgba(10,20,60,.35)]"
+            >
+              {theme === "dark" ? <Moon size={15} className="text-[#8fa6ff]" /> : <Sun size={15} className="text-[#f5a524]" />}
+            </motion.span>
+          </button>
           <IconBtn label="Account" onClick={() => push({ kind: "sheet", sheet: "profile" })} className="h-9 w-9">
             {user ? <span className="text-[12px] font-bold text-[#1f6bff]">{initials}</span> : <UserIcon size={17} />}
           </IconBtn>

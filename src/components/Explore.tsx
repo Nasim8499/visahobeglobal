@@ -8,8 +8,32 @@ import { CardSkeleton, CountryCard } from "./CountryCard";
 import { Reviews } from "./Reviews";
 import { WorkVisaSection } from "./WorkVisa";
 import { Footer, Support } from "./Footer";
+import { api, type LiveStats } from "../api";
 
 let loadedFor = "";
+
+function LiveStrip() {
+  const [s, setS] = useState<LiveStats | null>(null);
+  useEffect(() => { let on = true; api.stats().then((r) => { if (on && r) setS(r); }); return () => { on = false; }; }, []);
+  if (!s) return null;
+  const empty = s.applications === 0;
+  return (
+    <div className="glass-card mt-3 flex items-center justify-between gap-2 rounded-[20px] px-3.5 py-2">
+      <span className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wide text-emerald-600">
+        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 pulse-ring" /> Live
+      </span>
+      {empty ? (
+        <span className="text-[11.5px] font-semibold text-slate-600">Secure database connected</span>
+      ) : (
+        <>
+          <span className="tnum text-[11.5px] font-semibold text-slate-600">{s.applications} applications</span>
+          <span className="tnum text-[11.5px] font-semibold text-slate-600">{s.countries} destinations</span>
+          <span className="tnum text-[11.5px] font-semibold text-slate-600">{s.last7} this week</span>
+        </>
+      )}
+    </div>
+  );
+}
 
 export function Explore() {
   const { query, setQuery, filters, setFilters, passport, push, fmt } = useApp();
@@ -82,6 +106,8 @@ export function Explore() {
         <span>Passport: <b className="text-[#0b1230]">{passport.name}</b></span>
         <ChevronDown size={14} />
       </button>
+
+      <LiveStrip />
 
       {/* Destinations */}
       <section className="mt-5">
