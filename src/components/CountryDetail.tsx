@@ -19,7 +19,7 @@ function H({ children }: { children: React.ReactNode }) {
   return <h2 className="mb-3 mt-8 text-[19px]">{children}</h2>;
 }
 
-export function CountryDetail({ countryId, origin, z }: { countryId: string; origin: string; z: number }) {
+export function CountryDetail({ countryId, z }: { countryId: string; origin?: string; z: number }) {
   const { passport, fmt, saved, toggleSaved, push, pop, drafts, showToast } = useApp();
   const c = byId(countryId);
   const [imgOk, setImgOk] = useState(true);
@@ -55,8 +55,9 @@ export function CountryDetail({ countryId, origin, z }: { countryId: string; ori
         {/* Hero (shared element) */}
         <div className="px-3 pt-[max(12px,env(safe-area-inset-top))]">
           <motion.div
-            layoutId={`hero-${origin}-${c.id}`}
-            transition={spring}
+            initial={{ opacity: 0, scale: 0.985 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ ...spring, opacity: { duration: 0.25 } }}
             className="relative h-[290px] w-full overflow-hidden shadow-[0_2px_4px_rgba(0,0,0,.2),0_22px_40px_-14px_rgba(20,30,90,.55)]"
             style={{ borderRadius: 32, background: "linear-gradient(135deg,#9bb5ff,#6b7de0)" }}
           >

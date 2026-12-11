@@ -158,7 +158,7 @@ export function Page({ title, onBack, children, right, footer, z, noHeader, bare
             <div className="flex w-10 justify-end">{right}</div>
           </div>
         )}
-        <div className={cn("flex-1 overflow-y-auto", !bare && "px-4 pb-8 pt-4")}>{children}</div>
+        <div className={cn("flex-1 overflow-y-auto", !bare && "px-4 pb-8 pt-4")}><div className="mx-auto w-full max-w-[880px]">{children}</div></div>
         {footer}
       </div>
     </motion.div>

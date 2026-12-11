@@ -60,16 +60,16 @@ export function useReply() {
       return { text: `Processing varies: **${f} destinations** are typically 1-5 days, most others 5-15, and embassy visas can take up to 30 days. ETIAS is usually decided within minutes. Add **Priority** at checkout to speed up our review.` };
     }
     if (has("eligib", "can i", "qualify", "allowed", "bangladesh", "passport")) return { text: `Yes — ${pp} passport holders can browse and apply for **${COUNTRIES.length} destinations**. Make sure your passport is valid 6+ months after arrival with two blank pages. Use the passport selector in the header to switch nationality.` };
-    if (has("whatsapp", "contact", "human", "agent", "support", "call", "email", "talk")) return { text: "You can reach our specialists on **WhatsApp** (button in the footer or the floating chat icon) — usually within minutes during UK business hours — or open **Help** from the menu." };
+    if (has("whatsapp", "contact", "human", "agent", "support", "call", "email", "talk")) return { text: "Open **Live chat** any time — the button floats above the tab bar, and the same chat is in the menu. It answers eligibility, fees, documents and work permits instantly." };
     if (has("hello", "hi\\b", "hey", "salam", "assalam")) return { text: `Hello! 👋 I can help with eligibility, fees, processing times and documents for ${pp} passport holders. Try asking about a country like **Thailand** or **Sri Lanka**.` };
     if (has("thank")) return { text: "You're welcome! Anything else I can help you with?" };
     return { text: "I can help with **eligibility, fees, processing times, documents, payments and tracking**. Try “Fees for Thailand”, “Documents for Uzbekistan” or “Which visas are free?”." };
   };
 }
 
-const PROMPTS = ["Am I eligible?", "Processing times", "Visa fees", "Documents needed", "Free visas", "Fastest visas", "Is VisaHOBe safe?", "Fees for Thailand"];
+export const PROMPTS = ["Am I eligible?", "Processing times", "Visa fees", "Documents needed", "Free visas", "Fastest visas", "Is VisaHOBe safe?", "Fees for Thailand"];
 
-function Rich({ text }: { text: string }) {
+export function Rich({ text }: { text: string }) {
   return (
     <>
       {text.split("\n").map((line, i) => (
@@ -81,7 +81,7 @@ function Rich({ text }: { text: string }) {
   );
 }
 
-function Typed({ text, instant, onTick }: { text: string; instant?: boolean; onTick: () => void }) {
+export function Typed({ text, instant, onTick }: { text: string; instant?: boolean; onTick: () => void }) {
   const [n, setN] = useState(instant ? text.length : 0);
   useEffect(() => {
     if (n >= text.length) return;

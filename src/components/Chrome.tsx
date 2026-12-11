@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bookmark, Building2, Check, ChevronDown, ChevronRight, FileText, HelpCircle, LifeBuoy, LogOut, Menu, MessageCircle, Plane, Search, ShieldCheck, Sparkles, Cookie, Landmark, Wrench, User as UserIcon, X, Globe2, ClipboardList } from "lucide-react";
+import { Bookmark, Building2, Check, ChevronDown, ChevronRight, FileText, HelpCircle, LifeBuoy, LogOut, Menu, MessageCircle, Plane, Search, ShieldCheck, Cookie, Landmark, Wrench, User as UserIcon, X, Globe2, ClipboardList } from "lucide-react";
 import { CURRENCIES, PASSPORTS } from "../data";
 import { useApp, type InfoKey } from "../store";
 import { Btn, Flag, IconBtn, Sheet, spring, springBounce, springSheet } from "../ui";
 import { cn } from "../utils/cn";
 
-export const WHATSAPP_URL = "https://wa.me/?text=" + encodeURIComponent("Hi VisaHOBe, I need help with my visa application.");
 
 export function Logo({ size = 34 }: { size?: number }) {
   return (
@@ -28,7 +27,7 @@ export function Header({ scrolled }: { scrolled: boolean }) {
       <motion.div
         animate={{ backgroundColor: scrolled ? "rgba(255,255,255,.62)" : "rgba(255,255,255,.34)" }}
         transition={spring}
-        className="glass flex items-center justify-between gap-1.5 rounded-[26px] py-1.5 pl-2 pr-1.5"
+        className="glass mx-auto flex w-full max-w-[1140px] items-center justify-between gap-1.5 rounded-[26px] py-1.5 pl-2 pr-1.5"
         style={{ backdropFilter: scrolled ? "blur(34px) saturate(200%)" : "blur(18px) saturate(180%)" }}
       >
         <Logo />
@@ -246,8 +245,7 @@ export function DrawerSheet({ z }: { z: number }) {
           </div>
         </div>
         <div className="space-y-2 px-4 pb-5">
-          <Btn variant="ink" onClick={() => replace({ kind: "sheet", sheet: "ai" })} className="h-12 w-full rounded-[18px] text-[14.5px]"><Sparkles size={16} /> Ask AI about us</Btn>
-          <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="glass glass-green flex h-12 w-full items-center justify-center gap-2 rounded-[18px] text-[14.5px] font-semibold"><MessageCircle size={16} /> Chat on WhatsApp</a>
+          <Btn variant="tint" onClick={() => replace({ kind: "page", page: "chat" })} className="h-12 w-full rounded-[18px] text-[14.5px]"><MessageCircle size={16} /> Live chat</Btn>
           <p className="flex items-center justify-center gap-1.5 pt-1 text-[11px] text-slate-500"><HelpCircle size={12} /> VisaHOBe Ltd · Company no. 16414838</p>
         </div>
       </motion.aside>

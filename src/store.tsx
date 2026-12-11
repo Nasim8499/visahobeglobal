@@ -23,13 +23,17 @@ export type InfoKey = "visas" | "tools" | "company" | "help" | "terms" | "privac
 export type SheetKey = "drawer" | "filter" | "ai" | "profile" | "passport";
 export type Layer =
   | { uid: number; kind: "page"; page: "country"; countryId: string; origin: string }
-  | { uid: number; kind: "page"; page: "apply"; countryId: string }
+  | { uid: number; kind: "page"; page: "apply"; countryId: string; purpose?: string }
+  | { uid: number; kind: "page"; page: "chat" }
+  | { uid: number; kind: "page"; page: "work" }
   | { uid: number; kind: "page"; page: "info"; key: InfoKey }
   | { uid: number; kind: "page"; page: "track"; appId?: string }
   | { uid: number; kind: "sheet"; sheet: SheetKey };
 type NewLayer =
   | { kind: "page"; page: "country"; countryId: string; origin: string }
-  | { kind: "page"; page: "apply"; countryId: string }
+  | { kind: "page"; page: "apply"; countryId: string; purpose?: string }
+  | { kind: "page"; page: "chat" }
+  | { kind: "page"; page: "work" }
   | { kind: "page"; page: "info"; key: InfoKey }
   | { kind: "page"; page: "track"; appId?: string }
   | { kind: "sheet"; sheet: SheetKey };

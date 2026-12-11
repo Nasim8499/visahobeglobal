@@ -5,7 +5,7 @@ import { COUNTRIES, CURRENCIES, OFFICIAL_SOURCES, TYPE_GROUPS, typeGroup, type T
 import { DEFAULT_FILTERS, useApp, type InfoKey } from "../store";
 import { Accordion, Btn, Field, Page, spring, springBounce, Switch } from "../ui";
 import { cn } from "../utils/cn";
-import { Logo, WHATSAPP_URL } from "./Chrome";
+import { Logo } from "./Chrome";
 import { PayMarks } from "./Footer";
 
 const TITLES: Record<InfoKey, string> = { visas: "Visas", tools: "Free tools", company: "Company", help: "Help", terms: "Terms & conditions", privacy: "Privacy policy", sources: "Official sources", cookies: "Cookie settings" };
@@ -199,7 +199,7 @@ function Help() {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3">
-        <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="glass glass-green glass-press flex h-[88px] flex-col items-center justify-center gap-1.5 rounded-[24px] text-[14px] font-semibold"><MessageCircle size={22} /> WhatsApp</a>
+        <button onClick={() => push({ kind: "page", page: "chat" })} className="glass glass-tint glass-press flex h-[88px] flex-col items-center justify-center gap-1.5 rounded-[24px] text-[14px] font-semibold text-white"><MessageCircle size={22} /> Live chat</button>
         <Btn variant="ink" onClick={() => replace({ kind: "sheet", sheet: "ai" })} className="h-[88px] flex-col gap-1.5 rounded-[24px] text-[14px]"><Sparkles size={22} /> Ask AI</Btn>
       </div>
       <a href="mailto:support@visahobe.com" className="glass glass-press flex items-center gap-3 rounded-[22px] p-4 text-[14.5px] font-semibold"><Mail size={18} className="text-[#1f6bff]" /> support@visahobe.com</a>

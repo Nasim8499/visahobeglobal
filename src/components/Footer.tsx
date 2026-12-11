@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { Apple, Lock, MessageCircle, Play, Sparkles } from "lucide-react";
 import { useApp, type InfoKey } from "../store";
 import { Btn, spring } from "../ui";
-import { Logo, WHATSAPP_URL } from "./Chrome";
+import { Logo } from "./Chrome";
 
 export function Support() {
   const { push } = useApp();
@@ -10,13 +10,13 @@ export function Support() {
     <section className="mt-8">
       <motion.div initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={spring} className="glass overflow-hidden rounded-[30px] p-5">
         <h2 className="text-[21px]">Need a hand?</h2>
-        <p className="mt-1 text-[14px] leading-snug text-slate-600">Our visa specialists reply on WhatsApp, or ask our AI assistant about eligibility, fees, processing times and documents.</p>
+        <p className="mt-1 text-[14px] leading-snug text-slate-600">Live chat answers eligibility, fees, documents and work permits instantly.</p>
         <div className="mt-4 space-y-2.5">
-          <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="glass glass-green glass-press flex h-[52px] items-center justify-center gap-2 rounded-[20px] text-[15.5px] font-semibold">
-            <MessageCircle size={18} /> Chat on WhatsApp
-          </a>
-          <Btn variant="ink" onClick={() => push({ kind: "sheet", sheet: "ai" })} className="h-[52px] w-full rounded-[20px] text-[15.5px]">
-            <Sparkles size={18} /> Ask AI about us
+          <Btn variant="tint" onClick={() => push({ kind: "page", page: "chat" })} className="h-[52px] w-full rounded-[20px] text-[15.5px]">
+            <MessageCircle size={18} /> Live chat
+          </Btn>
+          <Btn variant="glass" onClick={() => push({ kind: "page", page: "info", key: "help" })} className="h-[52px] w-full rounded-[20px] text-[15px]">
+            <Sparkles size={17} /> Help centre
           </Btn>
         </div>
       </motion.div>

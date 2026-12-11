@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Bookmark, Clock } from "lucide-react";
-import { displayName, photo, processingNote, type Country } from "../data";
+import { Bookmark, MapPin } from "lucide-react";
+import { displayName, photo, type Country, typeGroup } from "../data";
 import { useApp } from "../store";
 import { EUBadge, Flag, spring, springBounce } from "../ui";
 import { cn } from "../utils/cn";
@@ -16,86 +16,109 @@ const regionTint: Record<string, string> = {
   Americas: "linear-gradient(135deg,#8fdc9f,#4aa86d)",
 };
 
-export function CountryCard({ c, i, origin }: { c: Country; i: number; origin: string }) {
+const typeTint: Record<string, string> = {
+  "E-Visa": "bg-[#2f7bff]/90 text-white",
+  ETIAS: "bg-[#5b6bff]/90 text-white",
+  ETA: "bg-[#8b5cf6]/90 text-white",
+  "Embassy Visa": "bg-[#f59e0b]/92 text-white",
+  "Visa Required": "bg-white/25 text-white",
+};
+
+export function CountryCard({ c, i }: { c: Country; i: number; origin?: string }) {
   const { fmt, passport, saved, toggleSaved, push, showToast } = useApp();
   const [imgOk, setImgOk] = useState(true);
+  const ref = useRef<HTMLElement>(null);
   const fee = Math.round(c.fee * passport.factor);
   const isSaved = saved.includes(c.id);
 
+  const move = (e: React.PointerEvent<HTMLElement>) => {
+    const el = ref.current;
+    if (!el || e.pointerType !== "mouse") return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width;
+    const py = (e.clientY - r.top) / r.height;
+    el.style.setProperty("--rx", `${((0.5 - py) * 7).toFixed(2)}deg`);
+    el.style.setProperty("--ry", `${((px - 0.5) * 9).toFixed(2)}deg`);
+    el.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+    el.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+  };
+  const reset = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.setProperty("--rx", "0deg");
+    el.style.setProperty("--ry", "0deg");
+  };
+
   return (
     <motion.article
-      layout="position"
-      initial={{ opacity: 0, y: 22, scale: 0.95 }}
+      ref={ref as never}
+      initial={{ opacity: 0, y: 16, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.15 } }}
-      transition={{ layout: spring, default: { ...spring, delay: Math.min(i, 9) * 0.04 } }}
+      transition={{ ...spring, delay: Math.min(i, 11) * 0.03 }}
       whileTap={{ scale: 0.965 }}
-      onClick={() => push({ kind: "page", page: "country", countryId: c.id, origin })}
-      className="glass glass-press flex h-full cursor-pointer flex-col rounded-[26px] p-1.5"
+      onClick={() => push({ kind: "page", page: "country", countryId: c.id, origin: "explore" })}
+      className="group cv relative aspect-[3/4] w-full cursor-pointer"
       role="button"
       aria-label={`${c.name} visa details`}
     >
-      <motion.div
-        layoutId={`hero-${origin}-${c.id}`}
-        transition={spring}
-        className="relative aspect-[4/3] w-full shrink-0 overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,.2),0_8px_16px_-6px_rgba(20,30,80,.45)]"
-        style={{ borderRadius: 20, background: regionTint[c.region] }}
+      <div
+        ref={ref as never}
+        onPointerMove={move}
+        onPointerLeave={reset}
+        className="tilt absolute inset-0 overflow-hidden rounded-[24px] shadow-[0_1px_2px_rgba(0,0,0,.2),0_14px_28px_-14px_rgba(20,30,80,.6)]"
+        style={{ background: regionTint[c.region] }}
       >
-        {imgOk && (
-          <img src={photo(c.img, 480, 360)} alt={`${c.name} destination`} loading="lazy" onError={() => setImgOk(false)} className="h-full w-full object-cover" />
-        )}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10" />
-        <div className="absolute left-2 top-2">
-          {c.iso === "eu" ? <EUBadge size={28} /> : <span className="glass-dark inline-grid rounded-full p-[2px]"><Flag iso={c.iso} size={24} /></span>}
-        </div>
-        <motion.button
-          whileTap={{ scale: 0.8 }}
-          transition={springBounce}
-          aria-label={isSaved ? "Remove bookmark" : "Save destination"}
-          onClick={(e) => { e.stopPropagation(); toggleSaved(c.id); showToast(isSaved ? `${c.name} removed from saved` : `${c.name} saved`); }}
-          className="glass-dark absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full"
-        >
-          <Bookmark size={15} fill={isSaved ? "#fff" : "none"} />
-        </motion.button>
-        <span className="glass-dark absolute bottom-2 left-2 rounded-full px-2 py-[3px] text-[10px] font-semibold tracking-wide">{c.region}</span>
-      </motion.div>
+      {imgOk && (
+        <img
+          src={photo(c.img, 520, 700)}
+          alt={`${c.name} destination`}
+          loading="lazy"
+          decoding="async"
+          onError={() => setImgOk(false)}
+          className="card-img absolute inset-0 h-full w-full object-cover"
+        />
+      )}
 
-      <div className="flex flex-1 flex-col px-2 pb-2 pt-2.5">
-        <h3 className="flex min-h-[32px] items-start text-[12.5px] font-bold uppercase leading-[1.25] tracking-[-0.005em]">{displayName(c)}</h3>
-        <dl className="mt-1.5 space-y-[5px] border-t-[.5px] border-slate-900/10 pt-2">
-          <Row k="Type" v={c.type} />
-          <Row k="Validity" v={c.validity} />
-          <Row k="Fees" v={fmt(fee)} strong free={fee === 0} />
-        </dl>
-        <p className="mt-auto flex min-h-[30px] items-start gap-1 pt-2 text-[10.5px] font-medium leading-[1.3] text-slate-500">
-          <Clock size={11} className="mt-[1px] shrink-0" />
-          <span>{processingNote(c)}</span>
-        </p>
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/25" />
+      <div className="shine rounded-[24px]" />
+
+      <div className="absolute left-2 top-2 flex items-center gap-1">
+        {c.iso === "eu" ? <EUBadge size={24} /> : <span className="glass-dark inline-grid rounded-full p-[2px]"><Flag iso={c.iso} size={20} /></span>}
+      </div>
+
+      <motion.button
+        whileTap={{ scale: 0.8 }}
+        transition={springBounce}
+        aria-label={isSaved ? "Remove bookmark" : "Save destination"}
+        onClick={(e) => { e.stopPropagation(); toggleSaved(c.id); showToast(isSaved ? `${c.name} removed from saved` : `${c.name} saved`); }}
+        className="glass-dark absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full"
+      >
+        <Bookmark size={13} fill={isSaved ? "#fff" : "none"} />
+      </motion.button>
+
+      <div className="absolute inset-x-0 bottom-0 p-2.5">
+        <div className="mb-1 flex items-center gap-1 text-[9.5px] font-semibold uppercase tracking-wide text-white/75">
+          <MapPin size={9} /> {c.region}
+        </div>
+        <h3 className="text-[13px] font-extrabold uppercase leading-[1.15] tracking-[-0.01em] text-white [text-shadow:0_1px_8px_rgba(0,0,0,.55)]">{displayName(c)}</h3>
+        <div className="mt-1.5 flex items-center justify-between gap-1">
+          <span className={cn("rounded-full px-1.5 py-[2px] text-[9px] font-bold uppercase tracking-wide backdrop-blur-sm", typeTint[typeGroup(c.type)])}>
+            {c.type === "Visa required" ? "Visa" : c.type}
+          </span>
+          <span className="tnum rounded-full bg-white/95 px-2 py-[2.5px] text-[11px] font-extrabold leading-none text-[#0b1230] shadow-sm">
+            {fee === 0 ? "Free" : fmt(fee)}
+          </span>
+        </div>
+      </div>
       </div>
     </motion.article>
   );
 }
 
-function Row({ k, v, strong, free }: { k: string; v: string; strong?: boolean; free?: boolean }) {
-  return (
-    <div className="flex items-baseline justify-between gap-1">
-      <dt className="text-[9.5px] font-semibold uppercase tracking-[.08em] text-slate-500">{k}</dt>
-      <dd className={cn("tnum text-right text-[12px] font-semibold", strong && "text-[13.5px] font-bold text-[#1f6bff]", free && "text-emerald-600")}>{v}</dd>
-    </div>
-  );
-}
-
 export function CardSkeleton() {
   return (
-    <div className="glass h-[318px] rounded-[26px] p-1.5">
-      <div className="skeleton aspect-[4/3] w-full rounded-[20px]" />
-      <div className="space-y-2 px-2 pt-3">
-        <div className="skeleton h-3.5 w-3/4 rounded-full" />
-        <div className="skeleton h-3 w-full rounded-full" />
-        <div className="skeleton h-3 w-full rounded-full" />
-        <div className="skeleton h-3 w-full rounded-full" />
-        <div className="skeleton h-3 w-2/3 rounded-full" />
-      </div>
+    <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[24px] bg-white/45">
+      <div className="skeleton absolute inset-0" />
     </div>
   );
 }

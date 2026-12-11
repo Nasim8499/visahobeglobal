@@ -158,3 +158,78 @@ input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius:
 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 99px; background: linear-gradient(180deg,#fff,#eef2ff); border: .5px solid rgba(255,255,255,.9); box-shadow: 0 1px 2px rgba(0,0,0,.25), 0 6px 14px -3px rgba(30,50,120,.45), inset 0 -1px 2px rgba(0,0,0,.08); }
 input[type="range"]::-moz-range-track { height: 6px; border-radius: 99px; background: rgba(120,130,170,.28); }
 input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 99px; background: #fff; border: none; box-shadow: 0 6px 14px -3px rgba(30,50,120,.45); }
+
+/* =====================================================================
+   Refinement layer — smoother motion, no blue focus rings, premium cards
+   ===================================================================== */
+
+/* no focus outline anywhere (iOS style) */
+:focus, :focus-visible, button:focus, a:focus, input:focus, select:focus, textarea:focus { outline: none !important; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+
+.field:focus, .field:focus-visible {
+  background: rgba(255,255,255,.94);
+  box-shadow: inset 0 1px 2px rgba(15,23,42,.08), inset 0 0 0 1px rgba(255,255,255,.95), 0 8px 20px -10px rgba(40,50,120,.45);
+}
+
+/* lighter, faster glass for repeated surfaces (cards, rows) */
+.glass-card {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(150deg, rgba(255,255,255,.86), rgba(255,255,255,.62));
+  border: .5px solid rgba(255,255,255,.92);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.95),
+    0 .5px 1px rgba(15,23,42,.18),
+    0 10px 24px -14px rgba(40,50,120,.42);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
+  transition: box-shadow .4s cubic-bezier(.22,.8,.24,1), transform .4s cubic-bezier(.22,.8,.24,1);
+}
+.glass-card::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: radial-gradient(120% 80% at 0% 0%, rgba(255,255,255,.6), transparent 58%);
+}
+
+/* 3D tilt card */
+.tilt {
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translate3d(0,0,0);
+  transform-style: preserve-3d;
+  transition: transform .5s cubic-bezier(.22,.8,.24,1), box-shadow .5s cubic-bezier(.22,.8,.24,1);
+  will-change: transform;
+}
+.card-img { transition: transform .7s cubic-bezier(.22,.8,.24,1); will-change: transform; }
+.shine {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  transition: opacity .4s ease;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.55), rgba(255,255,255,0) 62%);
+  mix-blend-mode: screen;
+}
+.card-go { opacity: 0; transform: translateX(-5px); transition: opacity .3s, transform .3s; }
+
+@media (hover: hover) and (pointer: fine) {
+  .tilt:hover {
+    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translate3d(0,-7px,0) scale(1.015);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.98),
+      0 1px 2px rgba(15,23,42,.2),
+      0 26px 50px -20px rgba(31,107,255,.5),
+      0 0 0 1px rgba(255,255,255,.7);
+  }
+  .tilt:hover .card-img { transform: scale(1.08); }
+  .tilt:hover .shine { opacity: 1; }
+  .tilt:hover .card-go { opacity: 1; transform: translateX(0); }
+}
+
+/* scroll & render performance */
+.cv { content-visibility: auto; contain-intrinsic-size: 320px 300px; }
+.smooth { scroll-behavior: smooth; }
+@media (max-width: 640px) {
+  .glass { -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%); }
+  .glass-strong { -webkit-backdrop-filter: blur(22px) saturate(190%); backdrop-filter: blur(22px) saturate(190%); }
+  .wallpaper i { filter: blur(40px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .tilt:hover { transform: none; }
+}

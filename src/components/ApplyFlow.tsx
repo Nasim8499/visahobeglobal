@@ -26,13 +26,13 @@ export function calc(c: Country, d: Pick<Draft, "option" | "speed" | "travelers"
   return { base, multi, per, express, total: per * d.travelers + express, ...feeBreakdown(base) };
 }
 
-function blank(name: string | undefined, email: string | undefined, nationality: string): Draft {
+function blank(name: string | undefined, email: string | undefined, nationality: string, purpose = "Tourism"): Draft {
   const [f = "", ...l] = (name || "").split(" ");
   return {
     step: 1, option: "single", speed: "standard", travelers: 1,
     firstName: f, lastName: l.join(" "), email: email || "", phone: "", dob: "", gender: "",
     nationality, passportNo: "", passportIssue: "", passportExpiry: "",
-    arrival: "", departure: "", purpose: "Tourism", docs: {}, agree: false, updatedAt: 0,
+    arrival: "", departure: "", purpose, docs: {}, agree: false, updatedAt: 0,
   };
 }
 
@@ -66,10 +66,10 @@ function validate(step: number, d: Draft, c: Country): Record<string, string> {
   return e;
 }
 
-export function ApplyFlow({ countryId, z }: { countryId: string; z: number }) {
+export function ApplyFlow({ countryId, purpose, z }: { countryId: string; purpose?: string; z: number }) {
   const { drafts, saveDraft, clearDraft, pop, passport, fmt, addApp, replace, resetNav, user, showToast, push, currency } = useApp();
   const c = byId(countryId);
-  const [d, setD] = useState<Draft>(() => drafts[countryId] ?? blank(user?.name, user?.email, passport.name));
+  const [d, setD] = useState<Draft>(() => { const base = drafts[countryId] ?? blank(user?.name, user?.email, passport.name, purpose); return purpose ? { ...base, purpose } : base; });
   const [dir, setDir] = useState(1);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [savedAt, setSavedAt] = useState<number | null>(drafts[countryId]?.updatedAt || null);
@@ -122,7 +122,7 @@ export function ApplyFlow({ countryId, z }: { countryId: string; z: number }) {
       <div className="relative z-10 flex h-full flex-col">
         {/* header */}
         <div className="glass relative z-20 px-3 pb-3 pt-[max(12px,env(safe-area-inset-top))]" style={{ borderRadius: 0 }}>
-          <div className="flex items-center gap-2">
+          <div className="mx-auto flex w-full max-w-[820px] items-center gap-2">
             <IconBtn label="Back" onClick={back}><ChevronLeft size={22} /></IconBtn>
             <div className="min-w-0 flex-1 text-center leading-tight">
               <p className="truncate text-[16px] font-bold">{c.name}</p>
@@ -151,7 +151,7 @@ export function ApplyFlow({ countryId, z }: { countryId: string; z: number }) {
               variants={{ enter: (x: number) => ({ x: x * 70, opacity: 0 }), center: { x: 0, opacity: 1 }, exit: (x: number) => ({ x: x * -70, opacity: 0 }) }}
               initial="enter" animate="center" exit="exit"
               transition={{ ...spring, opacity: { duration: 0.15 } }}
-              className="px-4 pb-6 pt-4"
+              className="mx-auto w-full max-w-[820px] px-4 pb-6 pt-4"
             >
               <AnimatePresence>
                 {err > 0 && (
@@ -173,11 +173,11 @@ export function ApplyFlow({ countryId, z }: { countryId: string; z: number }) {
         {/* footer nav */}
         {d.step < 6 && (
           <div className="glass relative z-20 px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3" style={{ borderRadius: 0 }}>
-            <div className="mb-2 flex items-center justify-between text-[11.5px] text-slate-500">
+            <div className="mx-auto mb-2 flex w-full max-w-[820px] items-center justify-between text-[11.5px] text-slate-500">
               <span className="flex items-center gap-1"><Save size={11} /> {savedAt ? `Draft saved ${new Date(savedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "Draft saves automatically"}</span>
               <span className="tnum font-semibold text-[#0b1230]">Total {fmt(fee.total)}</span>
             </div>
-            <div className="flex gap-2.5">
+            <div className="mx-auto flex w-full max-w-[820px] gap-2.5">
               {d.step > 1 && <Btn onClick={back} className="h-[54px] w-[60px] rounded-[20px]" aria-label="Previous step"><ChevronLeft size={22} /></Btn>}
               {d.step < 5 ? (
                 <Btn variant="tint" onClick={next} className="h-[54px] flex-1 rounded-[20px] text-[16px]">Continue <ChevronRight size={19} /></Btn>
@@ -316,7 +316,7 @@ function Step3({ c, d, set, errors }: { c: Country; d: Draft; set: (p: Partial<D
       <div className="mt-3.5">
         <Field label="Purpose of travel">
           <select className="field" value={d.purpose} onChange={(e) => set({ purpose: e.target.value })}>
-            {["Tourism", "Business", "Visiting family or friends", "Transit", "Medical", "Study"].map((p) => <option key={p}>{p}</option>)}
+            {["Tourism", "Business", "Work permit", "Study", "Visiting family or friends", "Medical", "Transit"].map((p) => <option key={p}>{p}</option>)}
           </select>
         </Field>
       </div>

@@ -1,21 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BadgeCheck, ChevronDown, Search, ShieldCheck, SlidersHorizontal, Users, X, Zap, SearchX } from "lucide-react";
+import { ChevronDown, Search, SlidersHorizontal, X, SearchX } from "lucide-react";
 import { COUNTRIES, MAX_FEE } from "../data";
 import { applyFilters, DEFAULT_FILTERS, filterCount, useApp } from "../store";
 import { Btn, Flag, spring, springBounce } from "../ui";
 import { CardSkeleton, CountryCard } from "./CountryCard";
 import { Reviews } from "./Reviews";
+import { WorkVisaSection } from "./WorkVisa";
 import { Footer, Support } from "./Footer";
 
 let loadedFor = "";
-
-const TRUST = [
-  { icon: Users, label: "Trusted by thousands", tint: "#1f6bff" },
-  { icon: ShieldCheck, label: "Safe & secure", tint: "#10b981" },
-  { icon: Zap, label: "Fast processing", tint: "#f59e0b" },
-  { icon: BadgeCheck, label: "Expert-checked", tint: "#8b5cf6" },
-];
 
 export function Explore() {
   const { query, setQuery, filters, setFilters, passport, push, fmt } = useApp();
@@ -41,12 +35,11 @@ export function Explore() {
   ];
 
   return (
-    <div className="px-4 pb-4">
+    <div className="mx-auto w-full max-w-[1180px] px-4 pb-4 md:px-6">
       {/* Hero */}
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={spring} className="pb-4 pt-3">
-        <p className="mb-1 text-[13px] font-semibold uppercase tracking-[.14em] text-[#1f6bff]">Visas made simple</p>
-        <h1 className="text-[40px] font-extrabold leading-[1.02] tracking-[-0.04em]">Where to?</h1>
-        <p className="mt-2 text-[15px] leading-snug text-slate-600">Apply online for e-Visas, ETAs and embassy visas — checked by experts before you submit.</p>
+        <h1 className="text-[38px] font-extrabold leading-[1.0] tracking-[-0.045em] md:text-[44px]">Where to?</h1>
+        <p className="mt-1 text-[13px] font-semibold uppercase tracking-[.12em] text-[#1f6bff]">Visas made simple</p>
       </motion.div>
 
       {/* Search */}
@@ -54,7 +47,7 @@ export function Explore() {
         animate={{ scale: focus ? 1.015 : 1 }}
         transition={springBounce}
         className="glass flex items-center gap-2 rounded-[26px] py-1.5 pl-4 pr-1.5"
-        style={focus ? { boxShadow: "0 0 0 3px rgba(31,107,255,.35), 0 18px 38px -14px rgba(40,50,120,.4), inset 0 1.5px 0 rgba(255,255,255,.98)" } : undefined}
+        style={focus ? { boxShadow: "0 12px 30px -16px rgba(40,50,120,.5), inset 0 1.5px 0 rgba(255,255,255,.98), inset 0 0 0 1px rgba(255,255,255,.9)" } : undefined}
       >
         <Search size={19} className="shrink-0 text-slate-500" />
         <input
@@ -90,21 +83,9 @@ export function Explore() {
         <ChevronDown size={14} />
       </button>
 
-      {/* Trust indicators */}
-      <div className="mt-3 grid grid-cols-2 gap-2.5">
-        {TRUST.map((t, i) => (
-          <motion.div key={t.label} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: 0.1 + i * 0.06 }} className="glass flex items-center gap-2.5 rounded-[20px] px-3 py-2.5">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-white shadow-[inset_0_1.5px_0_rgba(255,255,255,.55),0_4px_8px_-3px_rgba(0,0,0,.3)]" style={{ background: `linear-gradient(160deg, ${t.tint}, ${t.tint}bb)` }}>
-              <t.icon size={16} />
-            </span>
-            <span className="text-[12.5px] font-semibold leading-tight">{t.label}</span>
-          </motion.div>
-        ))}
-      </div>
-
       {/* Destinations */}
-      <section className="mt-8">
-        <h2 className="text-[22px] leading-[1.15]">Destinations For {passport.name} Passport Holders</h2>
+      <section className="mt-5">
+        <h2 className="text-[17px] font-bold uppercase tracking-[.06em] text-slate-500">Destinations</h2>
         <div className="mt-1.5 flex items-center justify-between">
           <p className="text-[13px] text-slate-600">
             <motion.b key={results.length} initial={{ y: -6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={springBounce} className="tnum inline-block text-[#0b1230]">{loading ? "…" : results.length}</motion.b> destinations
@@ -121,7 +102,7 @@ export function Explore() {
               <div className="flex flex-wrap gap-2 pt-3">
                 <AnimatePresence>
                   {chips.map((c) => (
-                    <motion.button key={c.label} layout initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }} transition={springBounce} onClick={c.clear} className="glass glass-tint flex items-center gap-1 rounded-full py-1.5 pl-3 pr-2 text-[12px] font-semibold capitalize">
+                    <motion.button key={c.label} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }} transition={springBounce} onClick={c.clear} className="glass glass-tint flex items-center gap-1 rounded-full py-1.5 pl-3 pr-2 text-[12px] font-semibold capitalize">
                       {c.label} <X size={13} />
                     </motion.button>
                   ))}
@@ -133,13 +114,13 @@ export function Explore() {
 
         <div className="mt-4">
           {loading ? (
-            <div className="grid grid-cols-2 gap-3">{Array.from({ length: 6 }).map((_, i) => <CardSkeleton key={i} />)}</div>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{Array.from({ length: 6 }).map((_, i) => <CardSkeleton key={i} />)}</div>
           ) : results.length ? (
-            <motion.div layout className="grid grid-cols-2 items-stretch gap-3">
+            <div className="grid grid-cols-2 items-stretch gap-3 md:grid-cols-3 xl:grid-cols-4">
               <AnimatePresence>
                 {results.map((c, i) => <CountryCard key={c.id} c={c} i={i} origin="explore" />)}
               </AnimatePresence>
-            </motion.div>
+            </div>
           ) : (
             <motion.div initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={springBounce} className="glass flex flex-col items-center rounded-[28px] px-6 py-10 text-center">
               <span className="glass mb-3 grid h-16 w-16 place-items-center rounded-full"><SearchX size={28} className="text-slate-500" /></span>
@@ -150,6 +131,8 @@ export function Explore() {
           )}
         </div>
       </section>
+
+      <WorkVisaSection />
 
       <Reviews />
       <Support />
